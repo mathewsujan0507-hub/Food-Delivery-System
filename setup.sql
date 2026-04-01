@@ -1,0 +1,344 @@
+-- ═══════════════════════════════════════════════════════════════════════════
+--  SETUP SCRIPT — Online Food Delivery Management System
+--  Oracle SQL (run in SQLPlus / SQL Developer)
+--  Run: sqlplus system/oracle@localhost:1521/XE @setup_oracle.sql
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- Drop tables in reverse FK order (ignore errors if they don't exist)
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE REVIEW';       EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE DELIVERY';     EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE PAYMENT';      EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE ORDER_ITEM';   EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE ORDER_TABLE';  EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE FOOD_ITEM';    EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE COUPON';       EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE CATEGORY';     EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE DELIVERY_AGENT'; EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE ADDRESS';      EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE RESTAURANT';   EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE CUSTOMER';     EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+
+-- Drop sequences
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE customer_seq';      EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE address_seq';       EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE restaurant_seq';    EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE category_seq';      EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE coupon_seq';        EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE food_item_seq';     EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE order_seq';         EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE payment_seq';       EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE agent_seq';         EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE delivery_seq';      EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP SEQUENCE review_seq';        EXCEPTION WHEN OTHERS THEN NULL; END;
+/
+
+-- ─── Sequences (Oracle equivalent of AUTO_INCREMENT) ──────────────────────
+CREATE SEQUENCE customer_seq   START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE address_seq    START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE restaurant_seq START WITH 201 INCREMENT BY 1;
+CREATE SEQUENCE category_seq   START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE coupon_seq     START WITH 401 INCREMENT BY 1;
+CREATE SEQUENCE food_item_seq  START WITH 301 INCREMENT BY 1;
+CREATE SEQUENCE order_seq      START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE payment_seq    START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE agent_seq      START WITH 701 INCREMENT BY 1;
+CREATE SEQUENCE delivery_seq   START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE review_seq     START WITH 1 INCREMENT BY 1;
+
+-- ─── Tables ───────────────────────────────────────────────────────────────
+
+CREATE TABLE CUSTOMER (
+    Customer_ID  NUMBER PRIMARY KEY,
+    Name         VARCHAR2(50)  NOT NULL,
+    Phone        VARCHAR2(15)  UNIQUE,
+    Email        VARCHAR2(50)  UNIQUE,
+    Password     VARCHAR2(50)  NOT NULL
+);
+
+CREATE TABLE ADDRESS (
+    Address_ID   NUMBER PRIMARY KEY,
+    Street       VARCHAR2(100),
+    City         VARCHAR2(50),
+    State        VARCHAR2(50),
+    Pincode      VARCHAR2(10),
+    Customer_ID  NUMBER NOT NULL,
+    CONSTRAINT fk_addr_cust FOREIGN KEY (Customer_ID) REFERENCES CUSTOMER(Customer_ID) ON DELETE CASCADE
+);
+
+CREATE TABLE RESTAURANT (
+    Restaurant_ID     NUMBER PRIMARY KEY,
+    Name              VARCHAR2(50)  NOT NULL,
+    Phone             VARCHAR2(15)  UNIQUE,
+    Location          VARCHAR2(100),
+    Open_Time         VARCHAR2(10),
+    Close_Time        VARCHAR2(10),
+    Restaurant_Status VARCHAR2(20)
+);
+
+CREATE TABLE CATEGORY (
+    Category_ID   NUMBER PRIMARY KEY,
+    Category_Name VARCHAR2(50) NOT NULL
+);
+
+CREATE TABLE COUPON (
+    Coupon_ID        NUMBER PRIMARY KEY,
+    Code             VARCHAR2(20) UNIQUE,
+    Discount_Percent NUMBER       CHECK (Discount_Percent BETWEEN 1 AND 100),
+    Min_Order_Amount NUMBER(10,2),
+    Expiry_Date      DATE
+);
+
+CREATE TABLE FOOD_ITEM (
+    Item_ID             NUMBER PRIMARY KEY,
+    Item_Name           VARCHAR2(50),
+    Item_Description    VARCHAR2(200),
+    Price               NUMBER(10,2) CHECK (Price > 0),
+    Availability_Status VARCHAR2(20),
+    Restaurant_ID       NUMBER,
+    Category_ID         NUMBER,
+    CONSTRAINT fk_fi_rest FOREIGN KEY (Restaurant_ID) REFERENCES RESTAURANT(Restaurant_ID) ON DELETE CASCADE,
+    CONSTRAINT fk_fi_cat  FOREIGN KEY (Category_ID)   REFERENCES CATEGORY(Category_ID)
+);
+
+CREATE TABLE ORDER_TABLE (
+    Order_ID         NUMBER PRIMARY KEY,
+    Order_DateTime   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    Status           VARCHAR2(20),
+    Total_Amount     NUMBER(10,2),
+    Delivery_Charge  NUMBER(10,2),
+    Customer_ID      NUMBER,
+    Delivery_Address VARCHAR2(200),
+    Coupon_ID        NUMBER,
+    CONSTRAINT fk_ord_cust   FOREIGN KEY (Customer_ID) REFERENCES CUSTOMER(Customer_ID) ON DELETE CASCADE,
+    CONSTRAINT fk_ord_coupon FOREIGN KEY (Coupon_ID)   REFERENCES COUPON(Coupon_ID)
+);
+
+CREATE TABLE ORDER_ITEM (
+    Order_ID  NUMBER,
+    Item_ID   NUMBER,
+    Quantity  NUMBER CHECK (Quantity > 0),
+    Subtotal  NUMBER(10,2),
+    PRIMARY KEY (Order_ID, Item_ID),
+    CONSTRAINT fk_oi_ord  FOREIGN KEY (Order_ID) REFERENCES ORDER_TABLE(Order_ID) ON DELETE CASCADE,
+    CONSTRAINT fk_oi_item FOREIGN KEY (Item_ID)  REFERENCES FOOD_ITEM(Item_ID)
+);
+
+CREATE TABLE PAYMENT (
+    Payment_ID       NUMBER PRIMARY KEY,
+    Payment_Mode     VARCHAR2(20),
+    Payment_Status   VARCHAR2(20),
+    Amount_Paid      NUMBER(10,2),
+    Payment_DateTime TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    Order_ID         NUMBER UNIQUE,
+    CONSTRAINT fk_pay_ord FOREIGN KEY (Order_ID) REFERENCES ORDER_TABLE(Order_ID) ON DELETE CASCADE
+);
+
+CREATE TABLE DELIVERY_AGENT (
+    Agent_ID     NUMBER PRIMARY KEY,
+    Name         VARCHAR2(50),
+    Phone        VARCHAR2(15) UNIQUE,
+    Vehicle_Type VARCHAR2(30)
+);
+
+CREATE TABLE DELIVERY (
+    Delivery_ID     NUMBER PRIMARY KEY,
+    Delivery_Status VARCHAR2(20),
+    Assigned_Time   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    Delivered_Time  TIMESTAMP,
+    Order_ID        NUMBER UNIQUE,
+    Agent_ID        NUMBER,
+    CONSTRAINT fk_del_ord   FOREIGN KEY (Order_ID)  REFERENCES ORDER_TABLE(Order_ID) ON DELETE CASCADE,
+    CONSTRAINT fk_del_agent FOREIGN KEY (Agent_ID)  REFERENCES DELIVERY_AGENT(Agent_ID)
+);
+
+CREATE TABLE REVIEW (
+    Review_ID      NUMBER PRIMARY KEY,
+    Rating         NUMBER CHECK (Rating BETWEEN 1 AND 5),
+    Review_Comment VARCHAR2(200),
+    Review_Date    DATE DEFAULT SYSDATE,
+    Customer_ID    NUMBER,
+    Restaurant_ID  NUMBER,
+    CONSTRAINT fk_rev_cust FOREIGN KEY (Customer_ID)   REFERENCES CUSTOMER(Customer_ID) ON DELETE CASCADE,
+    CONSTRAINT fk_rev_rest FOREIGN KEY (Restaurant_ID) REFERENCES RESTAURANT(Restaurant_ID)
+);
+
+-- ─── Triggers for auto-increment ─────────────────────────────────────────
+
+CREATE OR REPLACE TRIGGER trg_customer_bi
+  BEFORE INSERT ON CUSTOMER FOR EACH ROW
+  WHEN (NEW.Customer_ID IS NULL)
+BEGIN :NEW.Customer_ID := customer_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_address_bi
+  BEFORE INSERT ON ADDRESS FOR EACH ROW
+  WHEN (NEW.Address_ID IS NULL)
+BEGIN :NEW.Address_ID := address_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_restaurant_bi
+  BEFORE INSERT ON RESTAURANT FOR EACH ROW
+  WHEN (NEW.Restaurant_ID IS NULL)
+BEGIN :NEW.Restaurant_ID := restaurant_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_category_bi
+  BEFORE INSERT ON CATEGORY FOR EACH ROW
+  WHEN (NEW.Category_ID IS NULL)
+BEGIN :NEW.Category_ID := category_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_coupon_bi
+  BEFORE INSERT ON COUPON FOR EACH ROW
+  WHEN (NEW.Coupon_ID IS NULL)
+BEGIN :NEW.Coupon_ID := coupon_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_food_item_bi
+  BEFORE INSERT ON FOOD_ITEM FOR EACH ROW
+  WHEN (NEW.Item_ID IS NULL)
+BEGIN :NEW.Item_ID := food_item_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_order_bi
+  BEFORE INSERT ON ORDER_TABLE FOR EACH ROW
+  WHEN (NEW.Order_ID IS NULL)
+BEGIN :NEW.Order_ID := order_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_payment_bi
+  BEFORE INSERT ON PAYMENT FOR EACH ROW
+  WHEN (NEW.Payment_ID IS NULL)
+BEGIN :NEW.Payment_ID := payment_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_agent_bi
+  BEFORE INSERT ON DELIVERY_AGENT FOR EACH ROW
+  WHEN (NEW.Agent_ID IS NULL)
+BEGIN :NEW.Agent_ID := agent_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_delivery_bi
+  BEFORE INSERT ON DELIVERY FOR EACH ROW
+  WHEN (NEW.Delivery_ID IS NULL)
+BEGIN :NEW.Delivery_ID := delivery_seq.NEXTVAL; END;
+/
+
+CREATE OR REPLACE TRIGGER trg_review_bi
+  BEFORE INSERT ON REVIEW FOR EACH ROW
+  WHEN (NEW.Review_ID IS NULL)
+BEGIN :NEW.Review_ID := review_seq.NEXTVAL; END;
+/
+
+-- ─── Sample Data ─────────────────────────────────────────────────────────
+
+INSERT INTO CUSTOMER VALUES (1,'Sujan','9876543210','sujan@gmail.com','pass123');
+INSERT INTO CUSTOMER VALUES (2,'Rahul','9123456789','rahul@gmail.com','pass456');
+INSERT INTO CUSTOMER VALUES (3,'Ananya','9012345678','ananya@gmail.com','pass789');
+INSERT INTO CUSTOMER VALUES (4,'Priya','8123456789','priya@gmail.com','pass111');
+INSERT INTO CUSTOMER VALUES (5,'Amit','8012345678','amit@gmail.com','pass222');
+INSERT INTO CUSTOMER VALUES (6,'Sneha','7123456789','sneha@gmail.com','pass333');
+
+INSERT INTO ADDRESS VALUES (1,'12 MG Road','Chennai','Tamil Nadu','600001',1);
+INSERT INTO ADDRESS VALUES (2,'Boraiah Lane','Bangalore','Karnataka','560001',2);
+INSERT INTO ADDRESS VALUES (3,'Jubilee Hills','Hyderabad','Telangana','500033',3);
+INSERT INTO ADDRESS VALUES (4,'Anna Nagar','Chennai','Tamil Nadu','600040',4);
+INSERT INTO ADDRESS VALUES (5,'Whitefield','Bangalore','Karnataka','560066',5);
+INSERT INTO ADDRESS VALUES (6,'Banjara Hills','Hyderabad','Telangana','500034',6);
+
+INSERT INTO RESTAURANT VALUES (201,'Food Palace','9999999999','Chennai','09:00','22:00','Open');
+INSERT INTO RESTAURANT VALUES (202,'Spice Hub','8888888888','Bangalore','10:00','23:00','Open');
+INSERT INTO RESTAURANT VALUES (203,'Taste Town','7777777777','Hyderabad','08:00','21:00','Open');
+INSERT INTO RESTAURANT VALUES (204,'Pasta Presto','6666666666','Chennai','11:00','22:00','Open');
+INSERT INTO RESTAURANT VALUES (205,'Burger Bros','5555555555','Bangalore','10:00','02:00','Open');
+INSERT INTO RESTAURANT VALUES (206,'Sushi Station','4444444444','Hyderabad','12:00','22:30','Closed');
+
+INSERT INTO CATEGORY VALUES (1,'Veg');
+INSERT INTO CATEGORY VALUES (2,'Non-Veg');
+INSERT INTO CATEGORY VALUES (3,'Desserts');
+INSERT INTO CATEGORY VALUES (4,'Beverages');
+INSERT INTO CATEGORY VALUES (5,'Fast Food');
+
+INSERT INTO COUPON VALUES (401,'NEW10',10,200,TO_DATE('2026-12-31','YYYY-MM-DD'));
+INSERT INTO COUPON VALUES (402,'SAVE20',20,300,TO_DATE('2026-10-31','YYYY-MM-DD'));
+INSERT INTO COUPON VALUES (403,'FEST30',30,500,TO_DATE('2026-11-30','YYYY-MM-DD'));
+INSERT INTO COUPON VALUES (404,'LUNCH15',15,250,TO_DATE('2026-12-31','YYYY-MM-DD'));
+
+INSERT INTO FOOD_ITEM VALUES (301,'Paneer Butter Masala','Delicious curry',250,'Available',201,1);
+INSERT INTO FOOD_ITEM VALUES (302,'Chicken Biryani','Spicy rice dish',300,'Available',202,2);
+INSERT INTO FOOD_ITEM VALUES (303,'Gulab Jamun','Sweet dessert',100,'Available',203,3);
+INSERT INTO FOOD_ITEM VALUES (304,'Veg Fried Rice','Classic pan-asian',180,'Available',201,1);
+INSERT INTO FOOD_ITEM VALUES (305,'Mutton Rogan Josh','Rich kashmiri curry',450,'Available',202,2);
+INSERT INTO FOOD_ITEM VALUES (306,'Chocolate Brownie','Fudgy goodness',150,'Available',203,3);
+INSERT INTO FOOD_ITEM VALUES (307,'Arrabiata Pasta','Spicy tomato sauce',280,'Available',204,1);
+INSERT INTO FOOD_ITEM VALUES (308,'Double Cheeseburger','Beef patty with cheese',350,'Available',205,5);
+INSERT INTO FOOD_ITEM VALUES (309,'Salmon Nigiri','Fresh salmon slice',500,'Unavailable',206,2);
+INSERT INTO FOOD_ITEM VALUES (310,'Cold Coffee','Thick blended coffee',120,'Available',201,4);
+
+INSERT INTO DELIVERY_AGENT VALUES (701,'Arjun','9000000001','Bike');
+INSERT INTO DELIVERY_AGENT VALUES (702,'Vikram','9000000002','Scooter');
+INSERT INTO DELIVERY_AGENT VALUES (703,'Kiran','9000000003','Bike');
+INSERT INTO DELIVERY_AGENT VALUES (704,'Manoj','9000000004','Car');
+INSERT INTO DELIVERY_AGENT VALUES (705,'Suresh','9000000005','Bicycle');
+
+INSERT INTO ORDER_TABLE VALUES (1, CURRENT_TIMESTAMP, 'Delivered', 350, 30, 1, '12 MG Road, Chennai', 401);
+INSERT INTO ORDER_TABLE VALUES (2, CURRENT_TIMESTAMP, 'Out for Delivery', 450, 50, 2, 'Boraiah Lane, Bangalore', NULL);
+INSERT INTO ORDER_TABLE VALUES (3, CURRENT_TIMESTAMP, 'Confirmed', 800, 40, 3, 'Jubilee Hills, Hyderabad', 402);
+INSERT INTO ORDER_TABLE VALUES (4, CURRENT_TIMESTAMP, 'Cancelled', 150, 0, 4, 'Anna Nagar, Chennai', NULL);
+
+INSERT INTO ORDER_ITEM VALUES (1, 301, 1, 250);
+INSERT INTO ORDER_ITEM VALUES (1, 303, 1, 100);
+INSERT INTO ORDER_ITEM VALUES (2, 305, 1, 450);
+INSERT INTO ORDER_ITEM VALUES (3, 309, 1, 500);
+INSERT INTO ORDER_ITEM VALUES (3, 302, 1, 300);
+INSERT INTO ORDER_ITEM VALUES (4, 306, 1, 150);
+
+INSERT INTO PAYMENT VALUES (1, 'UPI', 'Success', 350, CURRENT_TIMESTAMP, 1);
+INSERT INTO PAYMENT VALUES (2, 'Card', 'Success', 450, CURRENT_TIMESTAMP, 2);
+INSERT INTO PAYMENT VALUES (3, 'Netbanking', 'Success', 680, CURRENT_TIMESTAMP, 3);
+INSERT INTO PAYMENT VALUES (4, 'Cash', 'Failed', 0, CURRENT_TIMESTAMP, 4);
+
+INSERT INTO DELIVERY (Delivery_ID, Delivery_Status, Assigned_Time, Order_ID, Agent_ID) VALUES (1, 'Delivered', CURRENT_TIMESTAMP, 1, 701);
+INSERT INTO DELIVERY (Delivery_ID, Delivery_Status, Assigned_Time, Order_ID, Agent_ID) VALUES (2, 'Dispatched', CURRENT_TIMESTAMP, 2, 702);
+
+INSERT INTO REVIEW VALUES (1, 5, 'Best curry I ever had!', SYSDATE, 1, 201);
+INSERT INTO REVIEW VALUES (2, 4, 'Good portions but a bit spicy', SYSDATE, 3, 206);
+
+COMMIT;
+
+-- Update sequences past sample data to avoid PK conflicts on new inserts
+ALTER SEQUENCE customer_seq   RESTART START WITH 7;
+ALTER SEQUENCE address_seq    RESTART START WITH 7;
+ALTER SEQUENCE restaurant_seq RESTART START WITH 207;
+ALTER SEQUENCE category_seq   RESTART START WITH 6;
+ALTER SEQUENCE coupon_seq     RESTART START WITH 405;
+ALTER SEQUENCE food_item_seq  RESTART START WITH 311;
+ALTER SEQUENCE order_seq      RESTART START WITH 5;
+ALTER SEQUENCE payment_seq    RESTART START WITH 5;
+ALTER SEQUENCE agent_seq      RESTART START WITH 706;
+ALTER SEQUENCE delivery_seq   RESTART START WITH 3;
+ALTER SEQUENCE review_seq     RESTART START WITH 3;
+
+PROMPT ✅ Oracle setup complete — all tables, sequences, triggers and sample data inserted.

@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodFlow — DA3 Online Food Delivery Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f7f9f3;--surface:#ffffff;--surface2:#f0f0f0;--border:#000000;--accent:#4f46e5;--accent2:#f59e0b;--text:#000000;--muted:#737373;--success:#22c55e;--danger:#ef4444;--info:#14b8a6;--radius:8px;--hover:rgba(0,0,0,.04);--border-l:rgba(0,0,0,.08);--shadow:rgba(0,0,0,1);--modal-bg:rgba(0,0,0,.4);--primary-fg:#ffffff}
+  :root[data-theme="dark"]{--bg:#000000;--surface:#1a212b;--surface2:#333333;--border:#545454;--accent:#818cf8;--accent2:#fcd34d;--text:#ffffff;--muted:#cccccc;--success:#4ade80;--danger:#f87171;--info:#2dd4bf;--hover:rgba(255,255,255,.05);--border-l:rgba(255,255,255,.1);--shadow:#545454;--modal-bg:rgba(0,0,0,.75);--primary-fg:#000000}
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh;transition:background .3s, color .3s}
+  .shell{display:flex;min-height:100vh}
+  .sidebar{width:230px;flex-shrink:0;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 0;position:sticky;top:0;height:100vh;overflow-y:auto;transition:background .3s, border-color .3s}
+  .logo{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;font-weight:800;padding:0 18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+  .logo .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(79,70,229,0.5)}
+  .logo small{display:block;font-size:9px;font-weight:400;color:var(--muted);letter-spacing:.5px;margin-top:1px}
+  nav{padding:12px 0;flex:1;display:flex;flex-direction:column}
+  .nav-grp{padding:5px 18px;font-size:9.5px;font-weight:700;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-top:10px}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:9px 18px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .2s;border-left:2px solid transparent}
+  .nav-item:hover{color:var(--text);background:var(--hover)}
+  .nav-item.active{color:var(--accent);border-left-color:var(--accent);background:var(--hover);font-weight:500}
+  .nav-icon{font-size:15px;width:18px;text-align:center}
+  .theme-toggle{margin-top:auto;display:flex;align-items:center;gap:9px;padding:15px 18px;cursor:pointer;font-size:13px;color:var(--text);border-top:1px solid var(--border);border-bottom:1px solid var(--border);transition:all .2s;font-weight:700;background:var(--surface2)}
+  .theme-toggle:hover{background:var(--hover)}
+  .db-status{margin:0 12px 10px;padding:8px 12px;border-radius:8px;font-size:11px;display:flex;align-items:center;gap:7px;border:1px solid var(--border)}
+  .db-status.ok{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3);color:var(--success)}
+  .db-status.fail{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--danger)}
+  .db-status.checking{background:rgba(20,184,166,.1);border-color:rgba(20,184,166,.3);color:var(--info)}
+  .main{flex:1;padding:28px;overflow-y:auto}
+  .page{display:none}.page.active{display:block;animation:fadeIn .25s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .page-hdr{margin-bottom:24px}.page-hdr h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:700}
+  .page-hdr p{color:var(--muted);margin-top:4px;font-size:12px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:4px 4px 0px var(--shadow);transition:background .3s, border-color .3s}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;box-shadow:4px 4px 0px var(--shadow);transition:background .3s, border-color .3s}
+  .stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;z-index:1}
+  .stat-card.c1::after{background:var(--accent)}.stat-card.c2::after{background:var(--accent2)}.stat-card.c3::after{background:var(--success)}.stat-card.c4::after{background:var(--info)}.stat-card.c5::after{background:var(--danger)}.stat-card.c6::after{background:#f472b6}
+  .stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.9px;margin-bottom:6px;font-weight:700}
+  .stat-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:800;color:var(--text)}
+  .stat-sub{font-size:10px;color:var(--muted);margin-top:3px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{text-align:left;padding:9px 12px;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700;background:var(--surface2);transition:background .3s, border-color .3s}
+  tbody tr{border-bottom:1px solid var(--border-l);transition:background .15s, border-color .3s}
+  tbody tr:hover{background:var(--hover)}
+  tbody td{padding:10px 12px}
+  .badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:10.5px;font-weight:600;border:1px solid var(--shadow)}
+  .bg{background:rgba(34,197,94,.15);color:var(--success)}.bo{background:rgba(129,140,248,.15);color:var(--accent)}.by{background:rgba(252,211,77,.15);color:var(--accent2)}.bb{background:rgba(45,212,191,.15);color:var(--info)}.br{background:rgba(248,113,113,.15);color:var(--danger)}.bx{background:var(--surface2);color:var(--muted)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fg{display:flex;flex-direction:column;gap:5px}.fg.full{grid-column:1/-1}
+  label{font-size:11px;color:var(--text);font-weight:600}
+  input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12.5px;outline:none;transition:box-shadow .2s, background .3s;width:100%}
+  input:focus,select:focus{box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--accent)}select option{background:var(--surface)}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+  .srch{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 11px;flex:1;max-width:260px;transition:background .3s}
+  .srch input{background:none;border:none;padding:0;font-size:12.5px;width:100%;color:var(--text)}
+  .srch input:focus{box-shadow:none}
+  .btn{padding:8px 16px;border-radius:6px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;box-shadow:2px 2px 0px var(--shadow)}
+  .btn:active{transform:translate(2px, 2px);box-shadow:0px 0px 0px transparent}
+  .btn-p{background:var(--accent);color:var(--primary-fg)}.btn-p:hover{opacity:0.9}
+  .btn-g{background:var(--surface);color:var(--text)}.btn-g:hover{background:var(--surface2)}
+  .btn-d{background:var(--danger);color:var(--primary-fg)}.btn-d:hover{opacity:0.9}
+  .btn-s{background:var(--success);color:var(--primary-fg)}.btn-s:hover{opacity:0.9}
+  .btn-sm{padding:4px 10px;font-size:11px;box-shadow:1px 1px 0px var(--shadow)}.btn-sm:active{transform:translate(1px, 1px);box-shadow:0px 0px 0px transparent}
+  .acts{display:flex;gap:5px}
+  .modal-bg{position:fixed;inset:0;background:var(--modal-bg);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:100}
+  .modal-bg.open{display:flex;animation:fadeIn .2s}
+  .modal{background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:24px;width:540px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:8px 8px 0px var(--shadow);transition:background .3s}
+  .modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .modal-ttl{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;color:var(--accent)}
+  .modal-x{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}.modal-x:hover{color:var(--text)}
+  .modal-ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+  .tab-bar{display:flex;gap:3px;margin-bottom:16px;background:var(--surface2);border-radius:8px;padding:4px;width:fit-content;border:1px solid var(--border);transition:background .3s}
+  .tab-btn{padding:6px 14px;border-radius:4px;border:none;background:none;color:var(--muted);font-size:12.5px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;transition:all .2s}
+  .tab-btn.active{background:var(--accent);color:var(--primary-fg);box-shadow:2px 2px 0px var(--shadow)}
+  .toasts{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+  .toast{background:var(--surface);border:2px solid var(--border);border-radius:6px;padding:10px 14px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:8px;animation:slideIn .3s ease;min-width:220px;box-shadow:4px 4px 0px var(--shadow)}
+  .toast.ok{border-left:4px solid var(--success)}.toast.err{border-left:4px solid var(--danger)}.toast.info{border-left:4px solid var(--info)}
+  @keyframes slideIn{from{transform:translateX(36px);opacity:0}to{transform:none;opacity:1}}
+  .tag{font-size:10.5px;background:var(--surface2);padding:2px 7px;border-radius:4px;color:var(--text);font-family:'DM Sans',monospace;border:1px solid var(--border)}
+  .empty{text-align:center;padding:32px;color:var(--muted)}.empty-icon{font-size:32px;margin-bottom:8px}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,.15);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:800;margin-bottom:14px;color:var(--accent);display:flex;align-items:center;gap:7px}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:0px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="dot"></div>
+    <div>FoodFlow</div>
+  </div>
+  <div class="db-status checking" id="db-badge">
+    <div class="spinner"></div> Connecting to DB…
+  </div>
+  <nav>
+    <div class="nav-grp">Overview</div>
+    <div class="nav-item active" data-page="dashboard" onclick="goPage(this)"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="nav-grp">Master Data</div>
+    <div class="nav-item" data-page="customers"   onclick="goPage(this)"><span class="nav-icon">👤</span>Customers</div>
+    <div class="nav-item" data-page="restaurants" onclick="goPage(this)"><span class="nav-icon">🏪</span>Restaurants</div>
+    <div class="nav-item" data-page="fooditems"   onclick="goPage(this)"><span class="nav-icon">🍽️</span>Food Items</div>
+    <div class="nav-item" data-page="coupons"     onclick="goPage(this)"><span class="nav-icon">🎟️</span>Coupons</div>
+    <div class="nav-grp">Operations</div>
+    <div class="nav-item" data-page="orders"   onclick="goPage(this)"><span class="nav-icon">📦</span>Orders</div>
+    <div class="nav-item" data-page="payments" onclick="goPage(this)"><span class="nav-icon">💳</span>Payments</div>
+    <div class="nav-item" data-page="delivery" onclick="goPage(this)"><span class="nav-icon">🚴</span>Delivery</div>
+    <div class="nav-grp">Feedback</div>
+    <div class="nav-item" data-page="reviews" onclick="goPage(this)"><span class="nav-icon">⭐</span>Reviews</div>
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span class="nav-icon" id="theme-icon">🌙</span><span id="theme-text">Dark Mode</span>
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ── DASHBOARD ── -->
+<div class="page active" id="page-dashboard">
+  <div class="page-hdr"><h1>Dashboard</h1><p>Live overview — data fetched directly from the database</p></div>
+  <div class="stats" id="dash-stats">
+    <div class="stat-card c1"><div class="stat-lbl">Customers</div><div class="stat-val" id="ds-cust">—</div><div class="stat-sub">registered</div></div>
+    <div class="stat-card c2"><div class="stat-lbl">Restaurants</div><div class="stat-val" id="ds-rest">—</div><div class="stat-sub">active</div></div>
+    <div class="stat-card c3"><div class="stat-lbl">Total Orders</div><div class="stat-val" id="ds-ord">—</div><div class="stat-sub">placed</div></div>
+    <div class="stat-card c4"><div class="stat-lbl">Revenue</div><div class="stat-val" id="ds-rev">—</div><div class="stat-sub">payments collected</div></div>
+    <div class="stat-card c5"><div class="stat-lbl">Pending Orders</div><div class="stat-val" id="ds-pend">—</div><div class="stat-sub">in progress</div></div>
+    <div class="stat-card c6"><div class="stat-lbl">Delivered</div><div class="stat-val" id="ds-deliv">—</div><div class="stat-sub">completed</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">📦 Recent Orders</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody id="dash-orders"></tbody></table></div></div>
+    <div class="card"><div class="card-title">💳 Recent Payments</div>
+      <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Mode</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody id="dash-payments"></tbody></table></div></div>
+    <div class="card" style="grid-column: 1 / -1;"><div class="card-title">⭐ Recent Reviews</div>
+      <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Customer</th><th>Restaurant</th><th>Rating</th><th>Comment</th></tr></thead>
+        <tbody id="dash-reviews"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- ── CUSTOMERS ── -->
+<div class="page" id="page-customers">
+  <div class="page-hdr"><h1>Customers</h1></div>
+  <div class="toolbar">
+    <div class="srch">🔍<input id="q-cust" placeholder="Search name or email…" oninput="filterTable('customer-tbody','q-cust',[1,3])"></div>
+    <button class="btn btn-p" onclick="openAdd('customer')">＋ Add Customer</button>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead>
+    <tbody id="customer-tbody"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ── RESTAURANTS ── -->
+<div class="page" id="page-restaurants">
+  <div class="page-hdr"><h1>Restaurants</h1></div>
+  <div class="toolbar">
+    <div class="srch">🔍<input id="q-rest" placeholder="Search name or location…" oninput="filterTable('restaurant-tbody','q-rest',[1,2])"></div>
+    <button class="btn btn-p" onclick="openAdd('restaurant')">＋ Add Restaurant</button>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Hours</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="restaurant-tbody"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ── FOOD ITEMS ── -->
+<div class="page" id="page-fooditems">
+  <div class="page-hdr"><h1>Food Items</h1></div>
+  <div class="toolbar">
+    <div class="srch">🔍<input id="q-food" placeholder="Search item name…" oninput="filterTable('food-tbody','q-food',[1])"></div>
+    <button class="btn btn-p" onclick="openAdd('food')">＋ Add Food Item</button>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Restaurant</th><th>Availability</th><th>Actions</th></tr></thead>
+    <tbody id="food-tbody"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ── COUPONS ── -->
+<div class="page" id="page-coupons">
+  <div class="page-hdr"><h1>Coupons</h1></div>
+  <div class="toolbar"><div style="flex:1"></div>
+    <button class="btn btn-p" onclick="openAdd('coupon')">＋ Add Coupon</button>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Code</th><th>Discount</th><th>Min Order</th><th>Expiry</th><th>Actions</th></tr></thead>
+    <tbody id="coupon-tbody"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ── ORDERS ── -->
+<div class="page" id="page-orders">
+  <div class="page-hdr"><h1>Orders</h1></div>
+  <div class="toolbar"><div style="flex:1"></div>
+    <button class="btn btn-p" onclick="openAdd('order')">＋ New Order</button>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Delivery</th><th>Coupon</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="order-tbody"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ── PAYMENTS ── -->
+<div class="page" id="page-payments">
+  <div class="page-hdr"><h1>Payments</h1></div>
+  <div class="toolbar"><div style="flex:1"></div>
+    <button class="btn btn-p" onclick="openAdd('payment')">＋ Record Payment</button>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Order</th><th>Customer</th><th>Mode</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="payment-tbody"></tbody>
+  </table></div></div>
+</div>
+
+<!-- ── DELIVERY ── -->
+<div class="page" id="page-delivery">
+  <div class="page-hdr"><h1>Delivery</h1></div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="delivTab('agents',this)">Agents</button>
+    <button class="tab-btn" onclick="delivTab('deliveries',this)">Deliveries</button>
+  </div>
+  <div id="tab-agents">
+    <div class="toolbar"><div style="flex:1"></div><button class="btn btn-p" onclick="openAdd('agent')">＋ Add Agent</button></div>
+    <div class="card"><div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Vehicle</th><th>Actions</th></tr></thead>
+      <tbody id="agent-tbody"></tbody>
+    </table></div></div>
+  </div>
+  <div id="tab-deliveries" style="display:none">
+    <div class="toolbar"><div style="flex:1"></div><button class="btn btn-p" onclick="openAdd('delivery')">＋ Assign Delivery</button></div>
+    <div class="card"><div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>Order</th><th>Agent</th><th>Vehicle</th><th>Assigned</th><th>Delivered</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="delivery-tbody"></tbody>
+    </table></div></div>
+  </div>
+</div>
+
+<!-- ── REVIEWS ── -->
+<div class="page" id="page-reviews">
+  <div class="page-hdr"><h1>Reviews</h1></div>
+  <div class="toolbar"><div style="flex:1"></div>
+    <button class="btn btn-p" onclick="openAdd('review')">＋ Add Review</button>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Customer</th><th>Restaurant</th><th>Rating</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody id="review-tbody"></tbody>
+  </table></div></div>
+</div>
+
+</main>
+</div>
+
+<!-- ═════ MODALS ═════ -->
+
+<!-- CUSTOMER -->
+<div class="modal-bg" id="m-customer">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl" id="m-customer-title">Add Customer</div><button class="modal-x" onclick="closeM('customer')">✕</button></div>
+  <input type="hidden" id="m-cust-id">
+  <div class="form-grid">
+    <div class="fg"><label>Name *</label><input id="m-cust-name" placeholder="e.g. Sujan Mathew"></div>
+    <div class="fg"><label>Phone *</label><input id="m-cust-phone" placeholder="9876543210"></div>
+    <div class="fg"><label>Email *</label><input id="m-cust-email" type="email" placeholder="user@gmail.com"></div>
+    <div class="fg"><label>Password *</label><input id="m-cust-pass" type="password" placeholder="••••••••"></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('customer')">Cancel</button><button class="btn btn-p" onclick="saveCustomer()">Save</button></div>
+</div></div>
+
+<!-- RESTAURANT -->
+<div class="modal-bg" id="m-restaurant">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl" id="m-rest-title">Add Restaurant</div><button class="modal-x" onclick="closeM('restaurant')">✕</button></div>
+  <input type="hidden" id="m-rest-id">
+  <div class="form-grid">
+    <div class="fg"><label>Name *</label><input id="m-rest-name" placeholder="Food Palace"></div>
+    <div class="fg"><label>Phone *</label><input id="m-rest-phone" placeholder="9999999999"></div>
+    <div class="fg full"><label>Location *</label><input id="m-rest-loc" placeholder="Chennai, Tamil Nadu"></div>
+    <div class="fg"><label>Open Time</label><input id="m-rest-open" placeholder="09:00"></div>
+    <div class="fg"><label>Close Time</label><input id="m-rest-close" placeholder="22:00"></div>
+    <div class="fg"><label>Status</label><select id="m-rest-status"><option>Open</option><option>Closed</option></select></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('restaurant')">Cancel</button><button class="btn btn-p" onclick="saveRestaurant()">Save</button></div>
+</div></div>
+
+<!-- FOOD ITEM -->
+<div class="modal-bg" id="m-food">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl">Add / Edit Food Item</div><button class="modal-x" onclick="closeM('food')">✕</button></div>
+  <input type="hidden" id="m-food-id">
+  <div class="form-grid">
+    <div class="fg"><label>Item Name *</label><input id="m-food-name" placeholder="Paneer Butter Masala"></div>
+    <div class="fg"><label>Price (₹) *</label><input id="m-food-price" type="number" placeholder="250"></div>
+    <div class="fg full"><label>Description</label><input id="m-food-desc" placeholder="Brief description"></div>
+    <div class="fg"><label>Restaurant *</label><select id="m-food-rest"></select></div>
+    <div class="fg"><label>Category *</label><select id="m-food-cat"></select></div>
+    <div class="fg"><label>Availability</label><select id="m-food-avail"><option>Available</option><option>Unavailable</option></select></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('food')">Cancel</button><button class="btn btn-p" onclick="saveFood()">Save</button></div>
+</div></div>
+
+<!-- COUPON -->
+<div class="modal-bg" id="m-coupon">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl">Add / Edit Coupon</div><button class="modal-x" onclick="closeM('coupon')">✕</button></div>
+  <input type="hidden" id="m-coupon-id">
+  <div class="form-grid">
+    <div class="fg"><label>Code *</label><input id="m-coupon-code" placeholder="SAVE20"></div>
+    <div class="fg"><label>Discount % *</label><input id="m-coupon-disc" type="number" min="1" max="100" placeholder="20"></div>
+    <div class="fg"><label>Min Order Amount</label><input id="m-coupon-min" type="number" placeholder="300"></div>
+    <div class="fg"><label>Expiry Date *</label><input id="m-coupon-exp" type="date"></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('coupon')">Cancel</button><button class="btn btn-p" onclick="saveCoupon()">Save</button></div>
+</div></div>
+
+<!-- ORDER -->
+<div class="modal-bg" id="m-order">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl" id="m-order-title">Place New Order</div><button class="modal-x" onclick="closeM('order')">✕</button></div>
+  <input type="hidden" id="m-order-id">
+  <div class="form-grid">
+    <div class="fg"><label>Customer *</label><select id="m-order-cust"></select></div>
+    <div class="fg"><label>Status</label><select id="m-order-status"><option>Placed</option><option>Confirmed</option><option>Preparing</option><option>Out for Delivery</option><option>Delivered</option><option>Cancelled</option></select></div>
+    <div class="fg"><label>Total Amount (₹) *</label><input id="m-order-total" type="number" placeholder="350"></div>
+    <div class="fg"><label>Delivery Charge (₹)</label><input id="m-order-dchg" type="number" placeholder="30"></div>
+    <div class="fg full"><label>Delivery Address</label><input id="m-order-addr" placeholder="Street, City"></div>
+    <div class="fg"><label>Coupon</label><select id="m-order-coupon"><option value="">— None —</option></select></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('order')">Cancel</button><button class="btn btn-p" onclick="saveOrder()">Save</button></div>
+</div></div>
+
+<!-- PAYMENT -->
+<div class="modal-bg" id="m-payment">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl" id="m-pay-title">Record Payment</div><button class="modal-x" onclick="closeM('payment')">✕</button></div>
+  <input type="hidden" id="m-pay-id">
+  <div class="form-grid">
+    <div class="fg"><label>Order *</label><select id="m-pay-order"></select></div>
+    <div class="fg"><label>Mode *</label><select id="m-pay-mode"><option>UPI</option><option>Card</option><option>Cash</option><option>Netbanking</option></select></div>
+    <div class="fg"><label>Amount Paid (₹) *</label><input id="m-pay-amt" type="number" placeholder="280"></div>
+    <div class="fg"><label>Status</label><select id="m-pay-status"><option>Success</option><option>Pending</option><option>Failed</option></select></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('payment')">Cancel</button><button class="btn btn-p" onclick="savePayment()">Save</button></div>
+</div></div>
+
+<!-- AGENT -->
+<div class="modal-bg" id="m-agent">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl">Add / Edit Delivery Agent</div><button class="modal-x" onclick="closeM('agent')">✕</button></div>
+  <input type="hidden" id="m-agent-id">
+  <div class="form-grid">
+    <div class="fg"><label>Name *</label><input id="m-agent-name" placeholder="Arjun"></div>
+    <div class="fg"><label>Phone *</label><input id="m-agent-phone" placeholder="9000000001"></div>
+    <div class="fg"><label>Vehicle Type</label><select id="m-agent-veh"><option>Bike</option><option>Scooter</option><option>Bicycle</option><option>Car</option></select></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('agent')">Cancel</button><button class="btn btn-p" onclick="saveAgent()">Save</button></div>
+</div></div>
+
+<!-- DELIVERY -->
+<div class="modal-bg" id="m-delivery">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl">Assign Delivery</div><button class="modal-x" onclick="closeM('delivery')">✕</button></div>
+  <input type="hidden" id="m-deliv-id">
+  <div class="form-grid">
+    <div class="fg"><label>Order *</label><select id="m-deliv-order"></select></div>
+    <div class="fg"><label>Agent *</label><select id="m-deliv-agent"></select></div>
+    <div class="fg"><label>Status</label><select id="m-deliv-status"><option>Assigned</option><option>Dispatched</option><option>Delivered</option><option>Failed</option></select></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('delivery')">Cancel</button><button class="btn btn-p" onclick="saveDelivery()">Save</button></div>
+</div></div>
+
+<!-- REVIEW -->
+<div class="modal-bg" id="m-review">
+<div class="modal">
+  <div class="modal-hdr"><div class="modal-ttl">Add / Edit Review</div><button class="modal-x" onclick="closeM('review')">✕</button></div>
+  <input type="hidden" id="m-rev-id">
+  <div class="form-grid">
+    <div class="fg"><label>Customer *</label><select id="m-rev-cust"></select></div>
+    <div class="fg"><label>Restaurant *</label><select id="m-rev-rest"></select></div>
+    <div class="fg"><label>Rating (1–5) *</label><input id="m-rev-rating" type="number" min="1" max="5" placeholder="5"></div>
+    <div class="fg full"><label>Comment</label><input id="m-rev-comment" placeholder="Great food!"></div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-g" onclick="closeM('review')">Cancel</button><button class="btn btn-p" onclick="saveReview()">Save</button></div>
+</div></div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+//  THEME TOGGLE
+// ═══════════════════════════════════════════════════════════════════════════
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', newTheme);
+  document.getElementById('theme-icon').textContent = isDark ? '🌙' : '☀️';
+  document.getElementById('theme-text').textContent = isDark ? 'Dark Mode' : 'Light Mode';
+  localStorage.setItem('theme', newTheme);
+}
+if(localStorage.getItem('theme') === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('theme-icon').textContent = '☀️';
+    document.getElementById('theme-text').textContent = 'Light Mode';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  API LAYER — all calls go to /api/* on the Node.js server
+// ═══════════════════════════════════════════════════════════════════════════
+const API = '/api';
+
+async function apiGet(path) {
+  const r = await fetch(API + path);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function apiPost(path, body) {
+  const r = await fetch(API + path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (!r.ok) { const e = await r.json(); throw new Error(e.error || 'Server error'); }
+  return r.json();
+}
+async function apiPut(path, body) {
+  const r = await fetch(API + path, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (!r.ok) { const e = await r.json(); throw new Error(e.error || 'Server error'); }
+  return r.json();
+}
+async function apiPatch(path) {
+  const r = await fetch(API + path, { method:'PATCH' });
+  if (!r.ok) { const e = await r.json(); throw new Error(e.error || 'Server error'); }
+  return r.json();
+}
+async function apiDel(path) {
+  const r = await fetch(API + path, { method:'DELETE' });
+  if (!r.ok) { const e = await r.json(); throw new Error(e.error || 'Server error'); }
+  return r.json();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  CACHE for select dropdowns
+// ═══════════════════════════════════════════════════════════════════════════
+let cache = { customers:[], restaurants:[], categories:[], coupons:[], orders:[], agents:[] };
+async function refreshCache() {
+  const [c,r,cat,cp,o,a] = await Promise.all([
+    apiGet('/customers'), apiGet('/restaurants'), apiGet('/categories'),
+    apiGet('/coupons'), apiGet('/orders'), apiGet('/agents')
+  ]);
+  cache.customers   = c;
+  cache.restaurants = r;
+  cache.categories  = cat;
+  cache.coupons     = cp;
+  cache.orders      = o;
+  cache.agents      = a;
+}
+function fillSelect(id, arr, valKey, lblFn, nullable) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = (nullable ? '<option value="">— None —</option>' : '') +
+    arr.map(x => `<option value="${x[valKey]}">${lblFn(x)}</option>`).join('');
+}
+async function populateDropdowns() {
+  await refreshCache();
+  fillSelect('m-food-rest',   cache.restaurants, 'Restaurant_ID', r => r.Name);
+  fillSelect('m-food-cat',    cache.categories,  'Category_ID',   c => c.Category_Name);
+  fillSelect('m-order-cust',  cache.customers,   'Customer_ID',   c => c.Name);
+  fillSelect('m-order-coupon',cache.coupons,     'Coupon_ID',     c => `${c.Code} (${c.Discount_Percent}%)`, true);
+  fillSelect('m-pay-order',   cache.orders,      'Order_ID',      o => `#${o.Order_ID} — ${o.Customer_Name || ''} ₹${o.Total_Amount}`);
+  fillSelect('m-rev-cust',    cache.customers,   'Customer_ID',   c => c.Name);
+  fillSelect('m-rev-rest',    cache.restaurants, 'Restaurant_ID', r => r.Name);
+  fillSelect('m-deliv-order', cache.orders,      'Order_ID',      o => `#${o.Order_ID}`);
+  fillSelect('m-deliv-agent', cache.agents,      'Agent_ID',      a => `${a.Name} (${a.Vehicle_Type})`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════════════════════
+function toast(msg, type='ok') {
+  const icons = { ok:'✅', err:'❌', info:'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||'✅'}</span>${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════════
+const pageLoaders = {
+  dashboard:   loadDashboard,
+  customers:   loadCustomers,
+  restaurants: loadRestaurants,
+  fooditems:   loadFoodItems,
+  coupons:     loadCoupons,
+  orders:      loadOrders,
+  payments:    loadPayments,
+  delivery:    () => { loadAgents(); loadDeliveries(); },
+  reviews:     loadReviews,
+};
+function goPage(el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = el.dataset.page;
+  document.getElementById('page-' + page).classList.add('active');
+  el.classList.add('active');
+  if (pageLoaders[page]) pageLoaders[page]();
+}
+function delivTab(tab, btn) {
+  document.getElementById('tab-agents').style.display     = tab === 'agents' ? 'block' : 'none';
+  document.getElementById('tab-deliveries').style.display = tab === 'deliveries' ? 'block' : 'none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  MODAL helpers
+// ═══════════════════════════════════════════════════════════════════════════
+function openAdd(type) {
+  populateDropdowns();
+  clearModal(type);
+  document.getElementById(`m-${type}`).classList.add('open');
+}
+function closeM(type) {
+  document.getElementById(`m-${type}`).classList.remove('open');
+}
+function clearModal(type) {
+  document.querySelectorAll(`#m-${type} input, #m-${type} select`).forEach(el => {
+    if (el.type !== 'hidden') el.value = el.tagName === 'SELECT' ? el.options[0]?.value : '';
+  });
+  const hidId = document.querySelector(`#m-${type} input[type=hidden]`);
+  if (hidId) hidId.value = '';
+}
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  STATUS badge helper
+// ═══════════════════════════════════════════════════════════════════════════
+function badge(s) {
+  if (!s) return '—';
+  const map = { Open:'bg', Available:'bg', Success:'bg', Delivered:'bg',
+    Pending:'by', Preparing:'by', Dispatched:'by', Confirmed:'bb', Placed:'bb', Assigned:'bb',
+    'Out for Delivery':'bo', Unavailable:'bx', Closed:'bx',
+    Cancelled:'br', Failed:'br' };
+  return `<span class="badge ${map[s]||'bx'}">${s}</span>`;
+}
+function stars(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  TABLE FILTER (client-side search)
+// ═══════════════════════════════════════════════════════════════════════════
+function filterTable(tbodyId, inputId, colIndexes) {
+  const q = document.getElementById(inputId).value.toLowerCase();
+  document.querySelectorAll(`#${tbodyId} tr`).forEach(tr => {
+    const text = colIndexes.map(i => tr.cells[i]?.textContent || '').join(' ').toLowerCase();
+    tr.style.display = text.includes(q) ? '' : 'none';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadDashboard() {
+  try {
+    const [stats, orders, payments, reviews] = await Promise.all([
+      apiGet('/dashboard'), apiGet('/orders'), apiGet('/payments'), apiGet('/reviews')
+    ]);
+    document.getElementById('ds-cust').textContent  = stats.customers;
+    document.getElementById('ds-rest').textContent  = stats.restaurants;
+    document.getElementById('ds-ord').textContent   = stats.orders;
+    document.getElementById('ds-rev').textContent   = '₹' + (stats.revenue || 0);
+    document.getElementById('ds-pend').textContent  = stats.pending;
+    document.getElementById('ds-deliv').textContent = stats.delivered;
+    document.getElementById('dash-orders').innerHTML = orders.slice(0,5).map(o =>
+      `<tr><td><span class="tag">#${o.Order_ID}</span></td><td>${o.Customer_Name}</td><td>₹${o.Total_Amount}</td><td>${badge(o.Status)}</td></tr>`
+    ).join('') || '<tr><td colspan="4" class="empty">No orders</td></tr>';
+    document.getElementById('dash-payments').innerHTML = payments.slice(0,5).map(p =>
+      `<tr><td><span class="tag">#${p.Payment_ID}</span></td><td>${p.Payment_Mode}</td><td>₹${p.Amount_Paid}</td><td>${badge(p.Payment_Status)}</td></tr>`
+    ).join('') || '<tr><td colspan="4" class="empty">No payments</td></tr>';
+    document.getElementById('dash-reviews').innerHTML = reviews.slice(0,5).map(r =>
+      `<tr><td><span class="tag">#${r.Review_ID}</span></td><td>${r.Customer_Name}</td><td>${r.Restaurant_Name}</td><td style="color:#ffb347">${stars(r.Rating)}</td><td>${r.Review_Comment || ''}</td></tr>`
+    ).join('') || '<tr><td colspan="5" class="empty">No reviews</td></tr>';
+  } catch(e) { toast('Dashboard load failed: ' + e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  CUSTOMERS
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadCustomers() {
+  try {
+    const rows = await apiGet('/customers');
+    document.getElementById('customer-tbody').innerHTML = rows.map(c => `
+      <tr>
+        <td><span class="tag">#${c.Customer_ID}</span></td>
+        <td><b>${c.Name}</b></td><td>${c.Phone}</td><td>${c.Email}</td>
+        <td><div class="acts">
+          <button class="btn btn-g btn-sm" onclick='editCustomer(${JSON.stringify(c)})'>✏️ Edit</button>
+          <button class="btn btn-d btn-sm" onclick="delCustomer(${c.Customer_ID})">🗑 Delete</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="5"><div class="empty"><div class="empty-icon">👤</div>No customers</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+function editCustomer(c) {
+  document.getElementById('m-customer-title').textContent = 'Edit Customer';
+  document.getElementById('m-cust-id').value    = c.Customer_ID;
+  document.getElementById('m-cust-name').value  = c.Name;
+  document.getElementById('m-cust-phone').value = c.Phone;
+  document.getElementById('m-cust-email').value = c.Email;
+  document.getElementById('m-cust-pass').value  = c.Password || '';
+  document.getElementById('m-customer').classList.add('open');
+}
+async function saveCustomer() {
+  const id   = document.getElementById('m-cust-id').value;
+  const body = { name: document.getElementById('m-cust-name').value.trim(), phone: document.getElementById('m-cust-phone').value.trim(), email: document.getElementById('m-cust-email').value.trim(), password: document.getElementById('m-cust-pass').value.trim() };
+  if (!body.name || !body.phone || !body.email || !body.password) { toast('Fill all required fields', 'err'); return; }
+  try {
+    id ? await apiPut(`/customers/${id}`, body) : await apiPost('/customers', body);
+    toast(id ? 'Customer updated ✓' : 'Customer added ✓'); closeM('customer'); loadCustomers(); loadDashboard();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function delCustomer(id) {
+  if (!confirm('Delete this customer? All their orders will also be deleted.')) return;
+  try { await apiDel(`/customers/${id}`); toast('Customer deleted', 'info'); loadCustomers(); loadDashboard(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  RESTAURANTS
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadRestaurants() {
+  try {
+    const rows = await apiGet('/restaurants');
+    document.getElementById('restaurant-tbody').innerHTML = rows.map(r => `
+      <tr>
+        <td><span class="tag">#${r.Restaurant_ID}</span></td>
+        <td><b>${r.Name}</b></td><td>${r.Location}</td>
+        <td>${r.Open_Time} – ${r.Close_Time}</td>
+        <td>${badge(r.Restaurant_Status)}</td>
+        <td><div class="acts">
+          <button class="btn btn-g btn-sm" onclick='editRestaurant(${JSON.stringify(r)})'>✏️ Edit</button>
+          <button class="btn btn-d btn-sm" onclick="delRestaurant(${r.Restaurant_ID})">🗑 Delete</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="6"><div class="empty"><div class="empty-icon">🏪</div>No restaurants</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+function editRestaurant(r) {
+  document.getElementById('m-rest-title').textContent  = 'Edit Restaurant';
+  document.getElementById('m-rest-id').value     = r.Restaurant_ID;
+  document.getElementById('m-rest-name').value   = r.Name;
+  document.getElementById('m-rest-phone').value  = r.Phone;
+  document.getElementById('m-rest-loc').value    = r.Location;
+  document.getElementById('m-rest-open').value   = r.Open_Time;
+  document.getElementById('m-rest-close').value  = r.Close_Time;
+  document.getElementById('m-rest-status').value = r.Restaurant_Status;
+  document.getElementById('m-restaurant').classList.add('open');
+}
+async function saveRestaurant() {
+  const id   = document.getElementById('m-rest-id').value;
+  const body = { name: document.getElementById('m-rest-name').value.trim(), phone: document.getElementById('m-rest-phone').value.trim(), location: document.getElementById('m-rest-loc').value.trim(), open_time: document.getElementById('m-rest-open').value, close_time: document.getElementById('m-rest-close').value, status: document.getElementById('m-rest-status').value };
+  if (!body.name || !body.phone || !body.location) { toast('Fill required fields', 'err'); return; }
+  try {
+    id ? await apiPut(`/restaurants/${id}`, body) : await apiPost('/restaurants', body);
+    toast(id ? 'Restaurant updated ✓' : 'Restaurant added ✓'); closeM('restaurant'); loadRestaurants();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function delRestaurant(id) {
+  if (!confirm('Delete this restaurant?')) return;
+  try { await apiDel(`/restaurants/${id}`); toast('Deleted', 'info'); loadRestaurants(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  FOOD ITEMS
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadFoodItems() {
+  try {
+    const rows = await apiGet('/food-items');
+    document.getElementById('food-tbody').innerHTML = rows.map(f => `
+      <tr>
+        <td><span class="tag">#${f.Item_ID}</span></td>
+        <td><b>${f.Item_Name}</b></td><td>₹${f.Price}</td>
+        <td>${f.Category_Name}</td><td>${f.Restaurant_Name}</td>
+        <td>${badge(f.Availability_Status)}</td>
+        <td><div class="acts">
+          <button class="btn btn-g btn-sm" onclick='editFood(${JSON.stringify(f)})'>✏️</button>
+          <button class="btn btn-d btn-sm" onclick="delFood(${f.Item_ID})">🗑</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="7"><div class="empty"><div class="empty-icon">🍽️</div>No items</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+async function editFood(f) {
+  await populateDropdowns();
+  document.getElementById('m-food-id').value          = f.Item_ID;
+  document.getElementById('m-food-name').value         = f.Item_Name;
+  document.getElementById('m-food-price').value        = f.Price;
+  document.getElementById('m-food-desc').value         = f.Item_Description;
+  document.getElementById('m-food-rest').value         = f.Restaurant_ID;
+  document.getElementById('m-food-cat').value          = f.Category_ID;
+  document.getElementById('m-food-avail').value        = f.Availability_Status;
+  document.getElementById('m-food').classList.add('open');
+}
+async function saveFood() {
+  const id   = document.getElementById('m-food-id').value;
+  const body = { item_name: document.getElementById('m-food-name').value.trim(), item_description: document.getElementById('m-food-desc').value.trim(), price: +document.getElementById('m-food-price').value, availability_status: document.getElementById('m-food-avail').value, restaurant_id: +document.getElementById('m-food-rest').value, category_id: +document.getElementById('m-food-cat').value };
+  if (!body.item_name || !body.price) { toast('Fill required fields', 'err'); return; }
+  try {
+    id ? await apiPut(`/food-items/${id}`, body) : await apiPost('/food-items', body);
+    toast('Food item saved ✓'); closeM('food'); loadFoodItems();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function delFood(id) {
+  if (!confirm('Delete this food item?')) return;
+  try { await apiDel(`/food-items/${id}`); toast('Deleted', 'info'); loadFoodItems(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  COUPONS
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadCoupons() {
+  try {
+    const rows = await apiGet('/coupons');
+    document.getElementById('coupon-tbody').innerHTML = rows.map(c => `
+      <tr>
+        <td><span class="tag">#${c.Coupon_ID}</span></td>
+        <td><b>${c.Code}</b></td><td>${c.Discount_Percent}%</td>
+        <td>₹${c.Min_Order_Amount}</td><td>${c.Expiry_Date?.substring(0,10) || c.Expiry_Date}</td>
+        <td><div class="acts">
+          <button class="btn btn-g btn-sm" onclick='editCoupon(${JSON.stringify(c)})'>✏️</button>
+          <button class="btn btn-d btn-sm" onclick="delCoupon(${c.Coupon_ID})">🗑</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="6"><div class="empty"><div class="empty-icon">🎟️</div>No coupons</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+function editCoupon(c) {
+  document.getElementById('m-coupon-id').value   = c.Coupon_ID;
+  document.getElementById('m-coupon-code').value = c.Code;
+  document.getElementById('m-coupon-disc').value = c.Discount_Percent;
+  document.getElementById('m-coupon-min').value  = c.Min_Order_Amount;
+  document.getElementById('m-coupon-exp').value  = c.Expiry_Date?.substring(0,10);
+  document.getElementById('m-coupon').classList.add('open');
+}
+async function saveCoupon() {
+  const id   = document.getElementById('m-coupon-id').value;
+  const body = { code: document.getElementById('m-coupon-code').value.trim(), discount_percent: +document.getElementById('m-coupon-disc').value, min_order_amount: +document.getElementById('m-coupon-min').value, expiry_date: document.getElementById('m-coupon-exp').value };
+  if (!body.code || !body.discount_percent || !body.expiry_date) { toast('Fill required fields', 'err'); return; }
+  try {
+    id ? await apiPut(`/coupons/${id}`, body) : await apiPost('/coupons', body);
+    toast('Coupon saved ✓'); closeM('coupon'); loadCoupons();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function delCoupon(id) {
+  if (!confirm('Delete coupon?')) return;
+  try { await apiDel(`/coupons/${id}`); toast('Deleted', 'info'); loadCoupons(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  ORDERS
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadOrders() {
+  try {
+    const rows = await apiGet('/orders');
+    document.getElementById('order-tbody').innerHTML = rows.map(o => `
+      <tr>
+        <td><span class="tag">#${o.Order_ID}</span></td>
+        <td>${o.Customer_Name}</td><td>₹${o.Total_Amount}</td>
+        <td>₹${o.Delivery_Charge || 0}</td>
+        <td>${o.Coupon_Code || '—'}</td>
+        <td>${badge(o.Status)}</td>
+        <td><div class="acts">
+          <button class="btn btn-g btn-sm" onclick='editOrder(${JSON.stringify(o)})'>✏️</button>
+          <button class="btn btn-d btn-sm" onclick="delOrder(${o.Order_ID})">🗑</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="7"><div class="empty"><div class="empty-icon">📦</div>No orders</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+async function editOrder(o) {
+  await populateDropdowns();
+  document.getElementById('m-order-title').textContent  = 'Edit Order';
+  document.getElementById('m-order-id').value     = o.Order_ID;
+  document.getElementById('m-order-cust').value   = o.Customer_ID;
+  document.getElementById('m-order-status').value = o.Status;
+  document.getElementById('m-order-total').value  = o.Total_Amount;
+  document.getElementById('m-order-dchg').value   = o.Delivery_Charge;
+  document.getElementById('m-order-addr').value   = o.Delivery_Address || '';
+  document.getElementById('m-order-coupon').value = o.Coupon_ID || '';
+  document.getElementById('m-order').classList.add('open');
+}
+async function saveOrder() {
+  const id   = document.getElementById('m-order-id').value;
+  const body = { customer_id: +document.getElementById('m-order-cust').value, status: document.getElementById('m-order-status').value, total_amount: +document.getElementById('m-order-total').value, delivery_charge: +document.getElementById('m-order-dchg').value || 0, delivery_address: document.getElementById('m-order-addr').value.trim(), coupon_id: document.getElementById('m-order-coupon').value || null };
+  if (!body.total_amount || !body.customer_id) { toast('Fill required fields', 'err'); return; }
+  try {
+    id ? await apiPut(`/orders/${id}`, body) : await apiPost('/orders', body);
+    toast(id ? 'Order updated ✓' : 'Order placed ✓'); closeM('order'); loadOrders(); loadDashboard();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function delOrder(id) {
+  if (!confirm('Delete order?')) return;
+  try { await apiDel(`/orders/${id}`); toast('Deleted', 'info'); loadOrders(); loadDashboard(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  PAYMENTS
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadPayments() {
+  try {
+    const rows = await apiGet('/payments');
+    document.getElementById('payment-tbody').innerHTML = rows.map(p => `
+      <tr>
+        <td><span class="tag">#${p.Payment_ID}</span></td>
+        <td>#${p.Order_ID}</td><td>${p.Customer_Name}</td>
+        <td>${p.Payment_Mode}</td><td>₹${p.Amount_Paid}</td>
+        <td>${badge(p.Payment_Status)}</td>
+        <td><div class="acts">
+          <button class="btn btn-g btn-sm" onclick='editPayment(${JSON.stringify(p)})'>✏️</button>
+          <button class="btn btn-d btn-sm" onclick="delPayment(${p.Payment_ID})">🗑</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="7"><div class="empty"><div class="empty-icon">💳</div>No payments</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+async function editPayment(p) {
+  await populateDropdowns();
+  document.getElementById('m-pay-title').textContent = 'Edit Payment';
+  document.getElementById('m-pay-id').value     = p.Payment_ID;
+  document.getElementById('m-pay-order').value  = p.Order_ID;
+  document.getElementById('m-pay-mode').value   = p.Payment_Mode;
+  document.getElementById('m-pay-amt').value    = p.Amount_Paid;
+  document.getElementById('m-pay-status').value = p.Payment_Status;
+  document.getElementById('m-payment').classList.add('open');
+}
+async function savePayment() {
+  const id   = document.getElementById('m-pay-id').value;
+  const body = { order_id: +document.getElementById('m-pay-order').value, payment_mode: document.getElementById('m-pay-mode').value, amount_paid: +document.getElementById('m-pay-amt').value, payment_status: document.getElementById('m-pay-status').value };
+  if (!body.amount_paid || !body.order_id) { toast('Fill required fields', 'err'); return; }
+  try {
+    id ? await apiPut(`/payments/${id}`, body) : await apiPost('/payments', body);
+    toast('Payment saved ✓'); closeM('payment'); loadPayments(); loadDashboard();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function delPayment(id) {
+  if (!confirm('Delete payment?')) return;
+  try { await apiDel(`/payments/${id}`); toast('Deleted', 'info'); loadPayments(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  AGENTS
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadAgents() {
+  try {
+    const rows = await apiGet('/agents');
+    document.getElementById('agent-tbody').innerHTML = rows.map(a => `
+      <tr>
+        <td><span class="tag">#${a.Agent_ID}</span></td>
+        <td><b>${a.Name}</b></td><td>${a.Phone}</td><td>${a.Vehicle_Type}</td>
+        <td><div class="acts">
+          <button class="btn btn-g btn-sm" onclick='editAgent(${JSON.stringify(a)})'>✏️</button>
+          <button class="btn btn-d btn-sm" onclick="delAgent(${a.Agent_ID})">🗑</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="5"><div class="empty"><div class="empty-icon">🚴</div>No agents</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+function editAgent(a) {
+  document.getElementById('m-agent-id').value    = a.Agent_ID;
+  document.getElementById('m-agent-name').value  = a.Name;
+  document.getElementById('m-agent-phone').value = a.Phone;
+  document.getElementById('m-agent-veh').value   = a.Vehicle_Type;
+  document.getElementById('m-agent').classList.add('open');
+}
+async function saveAgent() {
+  const id   = document.getElementById('m-agent-id').value;
+  const body = { name: document.getElementById('m-agent-name').value.trim(), phone: document.getElementById('m-agent-phone').value.trim(), vehicle_type: document.getElementById('m-agent-veh').value };
+  if (!body.name || !body.phone) { toast('Fill required fields', 'err'); return; }
+  try {
+    id ? await apiPut(`/agents/${id}`, body) : await apiPost('/agents', body);
+    toast('Agent saved ✓'); closeM('agent'); loadAgents();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function delAgent(id) {
+  if (!confirm('Delete agent?')) return;
+  try { await apiDel(`/agents/${id}`); toast('Deleted', 'info'); loadAgents(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  DELIVERIES
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadDeliveries() {
+  try {
+    const rows = await apiGet('/deliveries');
+    document.getElementById('delivery-tbody').innerHTML = rows.map(d => `
+      <tr>
+        <td><span class="tag">#${d.Delivery_ID}</span></td>
+        <td>#${d.Order_ID}</td>
+        <td>${d.Agent_Name}</td><td>${d.Vehicle_Type}</td>
+        <td>${d.Assigned_Time ? String(d.Assigned_Time).substring(0,10) : '—'}</td>
+        <td>${d.Delivered_Time ? String(d.Delivered_Time).substring(0,10) : '—'}</td>
+        <td>${badge(d.Delivery_Status)}</td>
+        <td><div class="acts">
+          <button class="btn btn-s btn-sm" onclick="markDelivered(${d.Delivery_ID})">✅ Done</button>
+          <button class="btn btn-g btn-sm" onclick='editDelivery(${JSON.stringify(d)})'>✏️</button>
+          <button class="btn btn-d btn-sm" onclick="delDelivery(${d.Delivery_ID})">🗑</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="8"><div class="empty"><div class="empty-icon">🚴</div>No deliveries</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+async function editDelivery(d) {
+  await populateDropdowns();
+  document.getElementById('m-deliv-id').value      = d.Delivery_ID;
+  document.getElementById('m-deliv-order').value   = d.Order_ID;
+  document.getElementById('m-deliv-agent').value   = d.Agent_ID;
+  document.getElementById('m-deliv-status').value  = d.Delivery_Status;
+  document.getElementById('m-delivery').classList.add('open');
+}
+async function saveDelivery() {
+  const id   = document.getElementById('m-deliv-id').value;
+  const body = { order_id: +document.getElementById('m-deliv-order').value, agent_id: +document.getElementById('m-deliv-agent').value, delivery_status: document.getElementById('m-deliv-status').value };
+  try {
+    id ? await apiPut(`/deliveries/${id}`, body) : await apiPost('/deliveries', body);
+    toast('Delivery saved ✓'); closeM('delivery'); loadDeliveries();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function markDelivered(id) {
+  try { await apiPatch(`/deliveries/${id}/deliver`); toast('Marked delivered ✅'); loadDeliveries(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+async function delDelivery(id) {
+  if (!confirm('Delete delivery?')) return;
+  try { await apiDel(`/deliveries/${id}`); toast('Deleted', 'info'); loadDeliveries(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  REVIEWS
+// ═══════════════════════════════════════════════════════════════════════════
+async function loadReviews() {
+  try {
+    const rows = await apiGet('/reviews');
+    document.getElementById('review-tbody').innerHTML = rows.map(r => `
+      <tr>
+        <td><span class="tag">#${r.Review_ID}</span></td>
+        <td>${r.Customer_Name}</td><td>${r.Restaurant_Name}</td>
+        <td style="color:#ffb347">${stars(r.Rating)} (${r.Rating})</td>
+        <td>${r.Review_Comment}</td>
+        <td>${r.Review_Date ? String(r.Review_Date).substring(0,10) : '—'}</td>
+        <td><div class="acts">
+          <button class="btn btn-g btn-sm" onclick='editReview(${JSON.stringify(r)})'>✏️</button>
+          <button class="btn btn-d btn-sm" onclick="delReview(${r.Review_ID})">🗑</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="7"><div class="empty"><div class="empty-icon">⭐</div>No reviews</div></td></tr>';
+  } catch(e) { toast('Load failed: ' + e.message, 'err'); }
+}
+async function editReview(r) {
+  await populateDropdowns();
+  document.getElementById('m-rev-id').value      = r.Review_ID;
+  document.getElementById('m-rev-cust').value    = r.Customer_ID;
+  document.getElementById('m-rev-rest').value    = r.Restaurant_ID;
+  document.getElementById('m-rev-rating').value  = r.Rating;
+  document.getElementById('m-rev-comment').value = r.Review_Comment;
+  document.getElementById('m-review').classList.add('open');
+}
+async function saveReview() {
+  const id   = document.getElementById('m-rev-id').value;
+  const body = { customer_id: +document.getElementById('m-rev-cust').value, restaurant_id: +document.getElementById('m-rev-rest').value, rating: +document.getElementById('m-rev-rating').value, review_comment: document.getElementById('m-rev-comment').value.trim() };
+  if (!body.rating || body.rating < 1 || body.rating > 5) { toast('Rating must be 1–5', 'err'); return; }
+  try {
+    id ? await apiPut(`/reviews/${id}`, body) : await apiPost('/reviews', body);
+    toast('Review saved ✓'); closeM('review'); loadReviews();
+  } catch(e) { toast(e.message, 'err'); }
+}
+async function delReview(id) {
+  if (!confirm('Delete review?')) return;
+  try { await apiDel(`/reviews/${id}`); toast('Deleted', 'info'); loadReviews(); }
+  catch(e) { toast(e.message, 'err'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  DB STATUS CHECK + INIT
+// ═══════════════════════════════════════════════════════════════════════════
+async function checkDb() {
+  const badge = document.getElementById('db-badge');
+  try {
+    await apiGet('/dashboard');
+    badge.className = 'db-status ok';
+    badge.innerHTML = '🟢 Database Connected';
+  } catch(e) {
+    badge.className = 'db-status fail';
+    badge.innerHTML = '🔴 DB Not Connected';
+  }
+}
+checkDb();
+loadDashboard();
+</script>
+</body>
+</html>
